@@ -1,0 +1,26 @@
+{
+  "name": "mediaqua-terrarium",
+  "version": "1.0.0",
+  "description": "Mediaqua Terranium — photography, FPV drone & cinematography simulator in one living 3D world (browser game)",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "check": "esbuild game/js/main.js --bundle --outfile=/dev/null --format=esm"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/linggamhrdk/MediaquaTerranium.git"
+  },
+  "keywords": ["game", "photography", "fpv", "drone", "cinematography", "threejs", "simulator"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@sparticuz/chromium": "^149.0.0",
+    "esbuild": "^0.28.2",
+    "pngjs": "^7.0.0",
+    "puppeteer": "^25.9.0"
+  }
+}
