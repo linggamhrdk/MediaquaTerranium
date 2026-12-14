@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mediaqua Terranium — Photography · FPV · Cinema Simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app"></div>
+
+<!-- ============================ HUD ============================ -->
+<div id="hud" class="hidden">
+  <div id="crosshair"><span></span></div>
+  <div id="topbar">
+    <span id="tbTime">07:00</span><span class="sep">•</span>
+    <span id="tbDay">Day 1</span><span class="sep">•</span>
+    <span id="tbSeason">Spring</span><span class="sep">•</span>
+    <span id="tbWeather">Clear</span><span class="sep">•</span>
+    <span id="tbWind">↗ 3 m/s</span>
+  </div>
+  <div id="modebadge"><b id="modeName">Exploring</b><span id="modeKeys">1 walk · 2 photo · 3 video · 4 drone · G gear · P gallery</span></div>
+  <div id="hint"></div>
+  <div id="placementHint" class="hidden">Click to place · right-click to cancel</div>
+</div>
+
+<!-- ============================ VIEWFINDER ============================ -->
+<div id="vf" class="hidden">
+  <div class="vf-grid"></div>
+  <div id="vfPhoto" class="hidden">
+    <div class="vf-top"><span id="vfCamName">Aurora X1</span><span id="vfShots">FRAME 0000</span><span id="vfWarn"></span></div>
+    <div class="vf-bottom">
+      <div id="vfSettings">
+        <b id="vfFocal">35mm</b><b id="vfF">f/2.8</b><b id="vfShutter">1/125</b><b id="vfISO">ISO 400</b><b id="vfFocus">8.0m</b>
+      </div>
+      <canvas id="histCanvas" width="200" height="80"></canvas>
+      <div id="evMeter"><div id="evNeedle"></div><div class="ev-scale"><span>-2</span><span>0</span><span>+2</span></div></div>
+    </div>
+    <div id="focusRet"></div>
+    <div id="vfDof">DoF ∞</div>
+    <div id="vfAuto">AUTO</div>
+  </div>
+  <div id="vfVideo" class="hidden">
+    <div class="vf-top"><span id="vvName">CINE VX-9</span><span id="vvRec"><i>●</i> REC</span><span id="vvTC">00:00:00:00</span></div>
+    <div class="vf-bottom">
+      <div id="vvSettings"><b id="vvFocal">35mm</b><b id="vvF">f/2.8</b><b id="vvFps">24p</b><b id="vvNd">ND 0</b><b id="vvIso">ISO 800</b></div>
+      <div id="vvGimbal">GIMBAL ON</div>
+    </div>
+    <div id="focusRet2" class="focusret"></div>
+  </div>
+  <div id="vfFpv" class="hidden">
+    <div class="fpv-tl"><span id="fpvBat">16.8V 100%</span><span id="fpvMode">ANGLE</span></div>
+    <div class="fpv-tr"><span id="fpvDvr"></span><span id="fpvAlt">ALT 0m</span><span id="fpvSpd">0 km/h</span></div>
+    <div id="fpvHorizon"><div id="fpvHorizonLine"></div></div>
+    <div class="fpv-bl"><span id="fpvRssi">RSSI ▮▮▮▮</span></div>
+    <div class="fpv-br">W/S throttle · mouse stick · A/D yaw · M mode · wheel tilt · R DVR · H RTH</div>
+  </div>
+</div>
+
+<div id="toasts"></div>
+<div id="flashfx"></div>
+<div id="fade"><div id="fadeText"></div></div>
+
+<!-- ============================ MAIN MENU ============================ -->
+<div id="menu">
+  <div class="menu-inner">
+    <h1>MEDIAQUA<br>TERRANIUM</h1>
+    <p class="tagline">One world · three lenses — photography, FPV flight & cinema, in one living landscape.</p>
+    <div class="menu-cols">
+      <div class="menu-card">
+        <h3>⚙ Graphics</h3>
+        <div class="optrow" id="qualityRow">
+          <button data-q="low">Low</button><button data-q="medium" class="sel">Medium</button><button data-q="high">High</button>
+        </div>
+        <h3>🖼 Photo capture</h3>
+        <div class="optrow" id="capqRow">
+          <button data-c="low">1.3MP</button><button data-c="medium">2.6MP</button><button data-c="high" class="sel">4K</button><button data-c="ultra">Full sensor</button>
+        </div>
+        <h3>🔊 Audio</h3>
+        <div class="optrow" id="volRow">
+          <button data-v="0">Off</button><button data-v="0.5">Soft</button><button data-v="1" class="sel">Full</button>
+        </div>
+      </div>
+      <div class="menu-card controls">
+        <h3>⌨ Controls</h3>
+        <table>
+          <tr><td>WASD / Shift / Space</td><td>Move · run · jump / swim</td></tr>
+          <tr><td>Mouse</td><td>Look (click to lock pointer)</td></tr>
+          <tr><td>1 · 2 · 3 · 4</td><td>Walk · photo cam · cinema cam · FPV drone</td></tr>
+          <tr><td>Scroll / Q·E</td><td>Zoom lens · focus near/far</td></tr>
+          <tr><td>Z·X / C·V / B·N</td><td>Aperture / shutter / ISO</td></tr>
+          <tr><td>Left click</td><td>Shoot photo (Right-click: autofocus)</td></tr>
+          <tr><td>R / T / O</td><td>Record video · tripod · auto-exposure</td></tr>
+          <tr><td>F · G · P</td><td>Flashlight · gear bag · gallery</td></tr>
+          <tr><td>E</td><td>Interact (sleep, PC, gear, drone…)</td></tr>
+          <tr><td>Esc</td><td>Pause / director panel</td></tr>
+        </table>
+      </div>
+    </div>
+    <button id="startBtn" class="bigbtn">ENTER THE WORLD</button>
+    <p class="credit">Day/night · four seasons · dynamic weather · real physics · your photos are saved locally</p>
+  </div>
+</div>
+
+<!-- ============================ PAUSE ============================ -->
+<div id="pause" class="hidden">
+  <div class="pause-inner">
+    <h2>Paused</h2>
+    <div class="pause-cols">
+      <div class="menu-card">
+        <h3>🎬 Director</h3>
+        <label>Time of day <input type="range" id="dirHour" min="0" max="24" step="0.1"></label>
+        <div class="optrow small" id="dirSeason">
+          <button data-s="Spring">Spring</button><button data-s="Summer">Summer</button><button data-s="Autumn">Autumn</button><button data-s="Winter">Winter</button>
+        </div>
+        <div class="optrow small wrap" id="dirWeather"></div>
+      </div>
+      <div class="menu-card">
+        <h3>⚙ Settings</h3>
+        <label>Mouse sensitivity <input type="range" id="setSens" min="0.3" max="2.5" step="0.1"></label>
+        <label><input type="checkbox" id="setInvert"> Invert Y axis</label>
+        <label>Volume <input type="range" id="setVol" min="0" max="1" step="0.05"></label>
+        <h3>📊 Stats</h3>
+        <div id="statBlock" class="stats"></div>
+      </div>
+    </div>
+    <button id="resumeBtn" class="bigbtn">RESUME</button>
+  </div>
+</div>
+
+<!-- overlays rendered by JS -->
+<div id="gearbag" class="overlay hidden"></div>
+<div id="gallery" class="overlay hidden"></div>
+<div id="editor" class="overlay hidden"></div>
+<div id="errbox" class="hidden"></div>
+
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.js" } }
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
